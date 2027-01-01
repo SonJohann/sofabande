@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Wortbombe · Sofabande</title>
+<meta property="og:title" content="Wortbombe">
+<meta property="og:description" content="Spiel mit! Link öffnen, Namen eingeben und das Wort finden, bevor die Bombe platzt.">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#ffc52e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sofabande">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--tinte:#2b1230;--weiss:#fffafb;--f:#ffc52e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--f);color:var(--tinte);font:400 18px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;width:100%;max-width:900px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 14px 6px}
+header b{font:400 22px/1 "Titan One",system-ui,sans-serif;margin-right:auto}
+.ib{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:12px;background:none;color:inherit;cursor:pointer}.ib:hover{background:#2b12301f}
+.ib svg{width:26px;height:26px}.heim svg{width:30px;height:23px}
+main{flex:1;display:flex;flex-direction:column;width:100%;max-width:900px;margin:0 auto;padding:4px 18px max(18px,env(safe-area-inset-bottom))}
+h1,h2,.gr{font-family:"Titan One",system-ui,sans-serif;font-weight:400;line-height:1.06;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(34px,8vw,60px)}h2{font-size:25px;margin:30px 0 10px}
+p{margin:0}button,input{font:inherit}
+.k{border:0;border-radius:16px;min-height:52px;padding:10px 22px;font-weight:800;background:var(--tinte);color:#fff;cursor:pointer}
+.k:hover{background:#452050}.k:active{transform:translateY(2px)}.k:disabled{opacity:.45;cursor:default}
+.k.hell{background:var(--weiss);color:var(--tinte)}.k.hell:hover{background:#fff}
+.k.xl{width:100%;min-height:76px;font:400 clamp(22px,6vw,30px)/1.1 "Titan One",system-ui,sans-serif;border-radius:22px}
+.leise{background:none;border:0;min-height:44px;padding:6px 10px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--tinte);outline-offset:3px}
+/* Vor dem Spiel */
+.kopf{display:grid;grid-template-columns:minmax(0,1fr) clamp(104px,28vw,210px);gap:10px;align-items:center;margin:4px 0 6px}
+.kopf p{margin-top:10px;max-width:38ch}
+.neu{display:flex;gap:10px;max-width:520px}
+.neu input{flex:1;min-height:56px;border:0;border-radius:16px;padding:0 18px;background:var(--weiss);color:var(--tinte);font-weight:600;font-size:20px}
+.neu input::placeholder{color:#7d6384;opacity:1}
+#leute{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+#leute li{display:flex;align-items:center;gap:2px;border-radius:16px;padding:4px 4px 4px 16px;min-height:54px;font-weight:800;font-size:20px;box-shadow:inset 0 0 0 2px var(--tinte)}
+#leute span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hin{margin-top:8px;font-size:16px}
+fieldset{border:0;padding:0;margin:18px 0 0}legend{padding:0;font-weight:800;margin-bottom:8px}
+.wahl{display:flex;flex-wrap:wrap;gap:8px}
+.wahl label{position:relative;display:flex;align-items:center;min-height:46px;padding:6px 16px;border-radius:14px;background:#ffffff8c;font-weight:600;cursor:pointer}
+.wahl input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.wahl label:has(:checked){background:var(--tinte);color:#fff}
+.wahl label:has(:focus-visible){outline:3px solid var(--tinte);outline-offset:3px}
+.start{position:sticky;bottom:0;margin:26px -18px 0;padding:12px 18px max(4px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--f) 22%)}
+/* Im Spiel */
+.reihe{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:15px;font-weight:600}
+.reihe li{display:flex;align-items:center;gap:5px}.reihe .tot{text-decoration:line-through;opacity:.62}.reihe .dran{font-weight:800}
+.leben{display:inline-flex;gap:2px}.leben svg{width:17px;height:15px}.leben .weg{opacity:.28}
+.dran1{margin-top:8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.dran1 .gr{font-size:clamp(34px,10vw,58px)}
+.vor{font-weight:800;font-size:clamp(18px,5vw,24px);line-height:1.2;text-wrap:balance;min-height:2.4em;display:flex;align-items:end;justify-content:center;text-align:center;margin-top:6px}
+.mitte{flex:1;display:grid;place-items:center;min-height:210px;container-type:size;margin:4px 0 12px}
+.bombe{position:relative;width:min(92cqw,84cqh,430px);aspect-ratio:1/1.16}
+.bombe>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bombe.tick{animation:tick .16s ease-out}
+.bombe .gr{position:absolute;left:11%;right:11%;top:27%;bottom:13%;display:grid;place-content:center;text-align:center;color:#fff;font-size:calc(min(92cqw,84cqh,430px)*var(--g,.16));hyphens:auto}
+.funke{transform-box:fill-box;transform-origin:center;animation:funke .28s steps(2) infinite}
+@keyframes tick{0%{transform:scale(1.045) rotate(var(--w,1deg))}100%{transform:none}}
+@keyframes funke{50%{transform:scale(1.3) rotate(24deg)}}
+@keyframes rein{from{transform:scale(.7)}}
+.neuauf .gr,.neuauf{animation:rein .2s ease-out}
+.unter{min-height:48px;text-align:center}
+/* Knall */
+.mittig{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 0}
+.bumm{font-size:clamp(76px,25vw,190px);line-height:.9;transform:rotate(-5deg);transform-origin:left;animation:bumm .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bumm{from{transform:rotate(8deg) scale(.2)}}
+.mittig .leben svg{width:46px;height:41px}.mittig .leben{gap:6px}
+.mittig p{max-width:42ch;font-size:20px}.mittig p.gr{font-size:clamp(28px,7.5vw,44px)}
+.federn{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.federn svg{position:absolute;top:-60px;width:34px;animation:feder linear both}
+@keyframes feder{to{transform:translate(var(--x),112vh) rotate(var(--r))}}
+#rang{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:520px}
+#rang li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:baseline;gap:8px;font-weight:600;border-bottom:2px solid #2b12302e;padding:6px 0}
+#rang b{font:400 22px "Titan One",system-ui,sans-serif}
+.zwei{display:flex;flex-wrap:wrap;gap:10px}.zwei .k{flex:1 1 200px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.federn{display:none}}
+/* Online */
+.kopf .bombe{width:100%}.bumm{white-space:nowrap;font-size:clamp(64px,22vw,170px)}.mittig p.bumm{font-size:clamp(90px,30vw,200px)}
+.feld{min-height:56px;width:100%;border:0;border-radius:16px;padding:0 18px;background:var(--weiss);color:var(--tinte);font-weight:600;font-size:20px}.feld::placeholder{color:#7d6384;opacity:1}
+label.ue{display:block;font-weight:800;margin:18px 0 6px}#nm{max-width:420px}#cd{max-width:170px;text-transform:uppercase;letter-spacing:.18em;font-weight:800}
+.start2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px 40px;margin-top:20px;align-items:end}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fehler{font-weight:800;min-height:1.5em;margin-top:14px}
+.so{margin:34px 0 0;padding:0;list-style:none;display:grid;gap:10px;max-width:60ch}.so li{padding-left:34px;position:relative}.so li::before{content:"";position:absolute;left:2px;top:.28em;width:18px;height:18px;border-radius:50%;background:var(--tinte)}
+.code{font:400 clamp(54px,17vw,92px)/1 "Titan One",system-ui,sans-serif;letter-spacing:.08em}
+.wa{background:#116b39}.wa:hover{background:#0c5630}
+#leute li{background:var(--c)}#leute .weg2{opacity:.6}#leute small{font-weight:600;font-size:15px;margin-right:12px}
+#note{background:var(--tinte);color:#fff;font-weight:600;text-align:center;padding:8px 16px}#note:empty{display:none}
+a.k{display:inline-flex;align-items:center;text-decoration:none}
+.spiel{flex:1;display:flex;flex-direction:column}
+body.fest{position:fixed;left:0;right:0;top:0;height:var(--h,100dvh);min-height:0;overflow:hidden}body.fest main{overflow-y:auto;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.fest .mitte{min-height:96px}
+.eingabe{display:flex;gap:8px}.eingabe .feld{flex:1;font-size:22px}.eingabe .k{min-height:56px}
+.warten .eingabe .k{visibility:hidden;width:0;padding:0;margin-left:-8px}.warten .feld{background:#ffffff80}
+#sag{font-weight:800;min-height:1.45em;margin:8px 0 4px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:17px}
+#sag .k,#letzt .k{min-height:40px;padding:4px 14px;border-radius:12px;font-size:16px}
+#letzt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;min-height:44px;font-size:17px}
+#schicht{position:fixed;inset:0;z-index:4;background:#fff1d0;padding:20px max(20px,calc((100% - 860px)/2));display:flex;overflow:auto;height:var(--h,100dvh);bottom:auto}
+.eng header{padding-block:2px}.eng .reihe{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}.eng .reihe{scrollbar-width:none}.eng .reihe li{flex:none}.leben svg{flex:none}.eng .dran1{margin-top:4px;gap:0 12px;justify-content:space-between}.eng .dran1 .gr{font-size:clamp(21px,6.2vw,30px);white-space:nowrap;flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}.eng .dran1 b{font-size:16px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.winzig header{display:none}.winzig main{padding-top:max(8px,env(safe-area-inset-top))}.eng #sag,.eng #letzt,.eng #extra{min-height:0;margin:0;padding-top:4px}.eng #letzt{min-height:44px}.eng .vor{min-height:0;justify-content:start;text-align:left;font-size:17px;margin-top:2px}
+.eng .mitte{min-height:70px;margin:0 0 6px}.eng .neuauf{width:100%}.eng .bombe{width:100%;aspect-ratio:auto;display:flex;align-items:center;gap:14px}.eng .bombe>svg{position:static;flex:none;width:clamp(56px,44cqh,38cqw);height:auto}.eng .bombe{max-height:none}.eng .bombe .gr{position:static;display:block;color:var(--tinte);text-align:left;font-size:clamp(21px,min(15cqh,7vw),40px)}.eng .bombe .gr.kurz{font-size:clamp(34px,min(34cqh,11vw),72px)}
+.eng .mittig{gap:6px}.eng .bumm{font-size:64px}.eng .mittig p{font-size:17px}.eng .mittig p.gr{font-size:26px}.eng .mittig .leben svg{width:30px;height:27px}
+#extra{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:44px;margin-top:8px;font-size:16px}#extra .k{min-height:42px;padding:4px 16px;border-radius:12px;font-size:16px}#extra:empty{display:none}
+.reihe .hatx{width:10px;height:10px;border-radius:3px;background:#e8340f;transform:rotate(45deg);margin-left:3px}
+</style>
+</head>
+<body>
+<header>
+<a class="ib heim" href="../" aria-label="Zur Sofabande, alle Spiele" title="Alle Spiele"><svg viewBox="0 0 32 24" aria-hidden="true" fill="currentColor"><path d="M7 2h18a4 4 0 0 1 4 4v2a5 5 0 0 0-5 5H8a5 5 0 0 0-5-5V6a4 4 0 0 1 4-4Z"/><path d="M3 10a3 3 0 0 1 3 3v2h20v-2a3 3 0 0 1 6 0v5a2 2 0 0 1-2 2h-1v2h-3v-2H6v2H3v-2H2a2 2 0 0 1-2-2v-5a3 3 0 0 1 3-3Z"/></svg></a>
+<b>Wortbombe</b>
+<button class="ib" id="ton" aria-label="Ton"></button>
+<button class="ib" id="halt" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+</header>
+<p id="note" role="status"></p>
+<main id="app"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="aufgaben.js"></script>
+<script src="logik.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),A=window.AUFGABEN;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CFG={apiKey:"AIzaSyCOtq7W05KRdicOpu9sCVFf6l3vxMpsrDk",authDomain:"stadt-land-fluss-af217.firebaseapp.com",projectId:"stadt-land-fluss-af217",storageBucket:"stadt-land-fluss-af217.firebasestorage.app",messagingSenderId:"188919541851",appId:"1:188919541851:web:1db1edfff10000eda78f7e"};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FARBEN=['#ffc52e','#ff9dbb','#7cc4ff','#7ed68f','#ff9a57','#c9adff','#63d8ca','#cbdd52'];
+const GELB='#ffc52e',HEISS='#ff6a3d',CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',AKTIV=90000,MAX=20;
+const CODE=/^[A-Z0-9]{4}$/;
+let fs=null,pid=null,code=null,g=null,leuteD={},geladen=false,abos=[],uhren=[],ansicht='',laut=ls.get('wb-ton')!=='false',name=ls.get('slf-name')||'',bekannt=null,buch=null,versatz=0;
+let sendet=false,zweifel='',altZug=-1,knallZug=-1,versuch={},vetoZug=-1,hostet=false;
+// Wörterbuch lädt nebenbei. Bis es da ist, wird kein Wort abgelehnt.
+const lade=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.text()});
+lade('woerter.txt').then(t=>{buch=WB.woerterbuch(t)}).catch(()=>{});
+lade('bekannt.txt').then(t=>{bekannt=t.split('\n')}).catch(()=>{});
+
+// Ton: alles wird erzeugt, es gibt keine Klangdateien
+let ac=null;
+function wecke(){try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
+function piep(f,d,v,typ='square',ab=0){if(!laut||!ac)return;const t=ac.currentTime+ab,o=ac.createOscillator(),h=ac.createGain();o.type=typ;o.frequency.value=f;h.gain.setValueAtTime(v,t);h.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(h).connect(ac.destination);o.start(t);o.stop(t+d)}
+function knall(){if(!laut||!ac)return;const t=ac.currentTime,n=ac.sampleRate*1.6,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),h=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(5000,t);f.frequency.exponentialRampToValueAtTime(90,t+1.2);h.gain.value=.95;s.connect(f).connect(h).connect(ac.destination);s.start();
+  const o=ac.createOscillator(),k=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(30,t+.7);k.gain.setValueAtTime(.9,t);k.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(k).connect(ac.destination);o.start();o.stop(t+.9)}
+const brumm=m=>{try{navigator.vibrate&&navigator.vibrate(m)}catch(e){}};
+const tonBild=()=>{$('#ton').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 9.5v5h4l5 4.5V5L7 9.5Z" fill="currentColor" stroke-linejoin="round"/>'+(laut?'<path d="M16 9a4.5 4.5 0 0 1 0 6M18.8 6a9 9 0 0 1 0 12"/>':'<path d="m16.5 9.5 5 5m0-5-5 5"/>')+'</svg>';$('#ton').setAttribute('aria-label',laut?'Ton ausschalten':'Ton einschalten')};
+$('#ton').onclick=()=>{laut=!laut;ls.set('wb-ton',String(laut));wecke();tonBild();piep(900,.06,.2)};
+
+addEventListener('pointerdown',wecke);
+
+// Bildschirm anlassen, solange die Bombe tickt
+let wach=null;
+async function wachBleiben(an){try{if(an&&!wach&&navigator.wakeLock){wach=await navigator.wakeLock.request('screen');wach.addEventListener('release',()=>wach=null)}else if(!an&&wach){wach.release();wach=null}}catch(e){}}
+
+const kissen=(voll)=>`<svg viewBox="0 0 34 30" class="${voll?'':'weg'}" aria-hidden="true"><path d="M3 3Q17 7 31 3 28 15 31 27 17 23 3 27 6 15 3 3Z" fill="${voll?'#2b1230':'none'}" stroke="#2b1230" stroke-width="3.4" stroke-linejoin="round"/></svg>`;
+const leben=p=>{const n=Math.max(0,g.k[p]||0);return`<span class="leben" role="img" aria-label="${n} ${n===1?'Leben':'Leben'}">${Array.from({length:g.set.kissen},(_,i)=>kissen(i<n)).join('')}</span>`};
+const bombe=(inhalt,gr)=>`<div class="bombe" id="bombe"><svg viewBox="0 0 200 232" aria-hidden="true"><path d="M128 40Q140 8 166 18" fill="none" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><g class="funke"><path d="M168 0l5 11 12-3-6 10 9 8-12 1-2 12-7-10-11 5 4-11-10-6 12-3Z" fill="#fff" stroke="#e8340f" stroke-width="4" stroke-linejoin="round"/></g><path d="M102 34l33 9-7 24-34-9Z" fill="#54345a"/><circle cx="100" cy="134" r="93" fill="#2b1230"/><path d="M30 112A74 74 0 0 1 66 68" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="9" stroke-linecap="round"/></svg>${inhalt?`<div class="gr ${inhalt.length<15?"kurz":""}" id="gross" style="--g:${gr}">${inhalt}</div>`:''}</div>`;
+// Schriftgröße in der Bombe: das längste Wort und die Gesamtlänge müssen in den Kreis passen
+function groesse(t){const w=Math.max(...t.split(/[ -]+/).map(x=>x.length)),n=t.length;return Math.max(.056,Math.min(.24,1.02/Math.max(w,4.2),.56/Math.sqrt(n))).toFixed(3)}
+function grund(f){document.documentElement.style.setProperty('--f',f);$('meta[name=theme-color]').content=f}
+function note(t){$('#note').textContent=t||''}
+
+// ---- Uhrzeit des Servers: Die Uhren der Handys gehen verschieden, die Bombe muss aber überall gleich ticken
+const jetzt=()=>Date.now()+versatz;
+async function stelleUhr(){
+  const url=(window.WB_TEST?'http://'+WB_TEST:'https://firestore.googleapis.com')+'/v1/projects/'+CFG.projectId+'/databases/(default)/documents';let best=1e9;
+  for(let i=0;i<3;i++)try{
+    const a=Date.now(),r=await fetch(url+':batchGet?key='+CFG.apiKey,{method:'POST',body:JSON.stringify({documents:['projects/'+CFG.projectId+'/databases/(default)/documents/games/UHR']})}),j=await r.json(),b=Date.now(),t=Date.parse(j[0].readTime);
+    if(t&&b-a<best){best=b-a;versatz=Math.round(t-(a+b)/2)}
+  }catch(e){}
+}
+
+// ---- Datenbank
+const ref=()=>fs.doc('games/'+code),ich=()=>fs.doc('games/'+code+'/players/'+pid);
+const fehlt=e=>{console.error(e);note(e&&e.code==='permission-denied'?'Das Spiel kann gerade nicht speichern.':'Die Verbindung hakt gerade. Bitte kurz warten.')};
+const melde=d=>ich().set(d,{merge:true}).catch(fehlt);
+// Jede Spielaktion läuft in einer Transaktion. Kommen zwei gleichzeitig, zählt nur die erste.
+async function tu(art,x){
+  const c=code;let neu=null;
+  try{await fs.runTransaction(async t=>{neu=null;const s=await t.get(fs.doc('games/'+c));if(!s.exists)return;neu=WB.zug(s.data(),art,x||{},{now:jetzt(),A,da});if(neu)t.set(s.ref,neu)})}
+  catch(e){fehlt(e);return undefined}
+  if(neu&&c===code&&(!g||neu.zug>=g.zug)){g=neu;zeige()}
+  return!!neu;
+}
+const sortiert=(a,b)=>(leuteD[a].joined||0)-(leuteD[b].joined||0)||(a<b?-1:1);
+function da(p){const d=leuteD[p];return!!d&&!d.left&&!d.mergedInto&&(p===pid||jetzt()-(d.seen||0)<AKTIV)}
+const alle=()=>Object.keys(leuteD).filter(p=>!leuteD[p].mergedInto&&!leuteD[p].left).sort(sortiert);
+function leiter(){return g.host&&da(g.host)?g.host:alle().filter(da)[0]||g.host}
+const binLeiter=()=>leiter()===pid;
+const nam=p=>(leuteD[p]&&leuteD[p].name)||'Jemand';
+const farbe=p=>FARBEN[Math.max(0,alle().indexOf(p))%8];
+
+// ---- Startseite
+function startseite(){
+  ansicht='start';document.body.classList.remove('fest','eng','winzig');grund(GELB);$('#halt').hidden=true;
+  const h=location.hash.slice(1).toUpperCase(),c=CODE.test(h)?h:'';
+  app.innerHTML=`<div class="kopf"><div><h1>Finde ein Wort, bevor sie platzt</h1><p>Einer hat die Bombe. Wer ein passendes Wort tippt, wird sie los. Jeder spielt auf seinem eigenen Handy.</p></div>${bombe('',0)}</div>
+  <label class="ue" for="nm">Dein Name</label><input class="feld" id="nm" maxlength="16" autocomplete="nickname" placeholder="z. B. Oma Inge" value="${esc(name)}">
+  <div class="start2"><div ${c?'style="order:2"':''}><button class="k ${c?'hell':'xl'}" id="mk" ${c?'style="width:100%"':''}>Neues Spiel erstellen</button></div>
+  <form id="mit"><label class="ue" for="cd" style="margin-top:0">Oder mit Code mitspielen</label><div class="zeile"><input class="feld" id="cd" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${c}"><button class="k" id="jn" style="min-height:56px;flex:1">Mitspielen</button></div></form></div>
+  <p class="fehler" id="err" role="alert"></p>
+  <ul class="so"><li>Nur einer hat die Bombe und bekommt eine Aufgabe, zum Beispiel „beginnt mit SCH“ oder „Etwas im Kühlschrank“.</li><li>Ein passendes Wort tippen, und die Bombe springt weiter. Der Nächste bekommt eine neue Aufgabe.</li><li>Die Zeit ist zufällig und läuft weiter. Bei wem die Bombe platzt, der verliert ein Leben.</li><li>Nach drei Wörtern in Folge oder einem verlorenen Leben bekommst du ein Extra, zum Beispiel „Zurückwerfen“. Du kannst eins pro Runde einsetzen.</li><li>Wer keine Leben mehr hat, ist raus. Der Letzte gewinnt.</li></ul>`;
+  $('#mk').onclick=erstelle;$('#mit').onsubmit=e=>{e.preventDefault();tritt($('#cd').value)};
+}
+const err=t=>{const e=$('#err');if(e)e.textContent=t;else note(t)};
+function nimmName(){const e=$('#nm'),n=(e?e.value:name).normalize('NFC').replace(/\uFFFC/g,'').replace(/\s+/g,' ').trim().slice(0,16);if(!n){err('Bitte gib zuerst deinen Namen ein.');e&&e.focus();return false}name=n;ls.set('slf-name',n);return true}
+const sperr=b=>{for(const i of['#mk','#jn'])if($(i))$(i).disabled=b};
+function regelnAlt(){try{const r=JSON.parse(ls.get('wb-regeln')||'{}'),o={};for(const k in WB.DEF)if(k in r)o[k]=r[k];return o}catch(e){return{}}}
+async function erstelle(){
+  if(!nimmName())return;if(!fs)return err('Noch nicht verbunden. Bitte gleich noch einmal tippen.');
+  sperr(true);
+  try{
+    let c;for(let i=0;i<5;i++){c=Array.from({length:4},()=>CODE_ABC[Math.random()*CODE_ABC.length|0]).join('');if(!(await fs.doc('games/'+c).get()).exists)break}
+    const d=WB.neu(pid,jetzt(),regelnAlt());
+    await fs.doc('games/'+c).set(d);await fs.doc(`games/${c}/players/${pid}`).set({name,joined:jetzt(),seen:jetzt(),left:false});
+    hinein(c,d);
+  }catch(e){console.error(e);err('Das hat nicht geklappt. Bitte prüf deine Internetverbindung.')}
+  sperr(false);
+}
+async function tritt(c){
+  c=String(c||'').trim().toUpperCase();if(!nimmName())return;
+  if(!CODE.test(c))return err('Der Code hat 4 Zeichen, zum Beispiel KXP4.');
+  if(!fs)return err('Noch nicht verbunden. Bitte gleich noch einmal tippen.');
+  sperr(true);
+  try{
+    const[s,l]=await Promise.all([fs.doc('games/'+c).get(),fs.collection('games/'+c+'/players').get()]);
+    if(!s.exists||s.data().spiel!=='wortbombe'){ls.del('wb-last');err(s.exists?'Dieser Code gehört zu einem anderen Spiel. Gib ihn auf der Startseite der Sofabande ein.':'Den Code '+c+' gibt es nicht. Schau bitte noch einmal nach.')}
+    else{
+      const t=jetzt(),klein=x=>String(x||'').toLowerCase(),me=fs.doc(`games/${c}/players/${pid}`),docs=l.docs.map(d=>({id:d.id,...d.data()})),mein=docs.find(d=>d.id===pid);
+      const gleich=docs.filter(d=>d.id!==pid&&!d.mergedInto&&klein(d.name)===klein(name));
+      if(gleich.some(d=>!d.left&&t-(d.seen||0)<AKTIV))err('„'+name+'“ spielt schon mit. Bitte nimm einen anderen Namen.');
+      else if(!mein&&docs.filter(d=>!d.left&&!d.mergedInto).length>=MAX)err('Die Runde ist voll.');
+      else{
+        const alt=!mein&&gleich[0];
+        await me.set({name,joined:mein?mein.joined:alt?alt.joined:t,seen:t,left:false},{merge:true});
+        if(alt)await fs.doc(`games/${c}/players/${alt.id}`).set({mergedInto:pid},{merge:true});
+        hinein(c,s.data());if(alt)tu('tausch',{alt:alt.id,neu:pid});
+      }
+    }
+  }catch(e){console.error(e);err('Gerade keine Verbindung. Bitte versuch es gleich noch einmal.')}
+  sperr(false);
+}
+function zu(){abos.forEach(f=>f());abos=[];uhren.forEach(clearInterval);uhren=[];wachBleiben(false)}
+function hinein(c,d){
+  zu();code=c;g=d;leuteD={[pid]:{name,joined:jetzt(),seen:jetzt()}};geladen=false;ansicht='';altZug=knallZug=vetoZug=-1;versuch={};sendet=false;ls.set('wb-last',c);note('');
+  if(d.letzt&&d.letzt.art==='bumm'&&jetzt()>d.ab)knallZug=d.zug;
+  try{if(location.hash.slice(1)!==c)history.replaceState(null,'','#'+c)}catch(e){}
+  abos.push(ref().onSnapshot(s=>{if(!s.exists||s.metadata.hasPendingWrites)return;const n=s.data();if(!s.metadata.fromCache)note('');if(n.zug<g.zug)return;g=n;zeige()},fehlt));
+  abos.push(fs.collection('games/'+c+'/players').onSnapshot(s=>{const l={};s.docs.forEach(x=>l[x.id]=x.data());if(!l[pid])return;leuteD=l;if(!s.metadata.fromCache)geladen=true;zeige()},fehlt));
+  uhren.push(setInterval(schlag,60),setInterval(()=>melde({seen:jetzt()}),30000),setInterval(zeige,5000));
+  zeige();
+}
+async function geh(){
+  const c=code;if(!confirmWeg())return;
+  if(g.status==='play'&&WB.lebt(g,pid))await tu('raus',{p:pid});
+  if(c!==code)return;melde({left:true,seen:jetzt()});zu();ls.del('wb-last');code=null;g=null;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}startseite();
+}
+// Mitten im Spiel zweimal tippen, damit niemand aus Versehen aussteigt
+let wegBis=0;function confirmWeg(){if(g.status!=='play'||!WB.lebt(g,pid)||Date.now()<wegBis)return true;wegBis=Date.now()+4000;const b=$('#weg');if(b){b.textContent='Wirklich aussteigen?';setTimeout(()=>{if(b.isConnected)b.textContent='Aussteigen'},4000)}return false}
+document.addEventListener('visibilitychange',()=>{if(code&&!document.hidden){melde({seen:jetzt()});stelleUhr()}});
+
+// ---- Takt: Ticken, Anzeige der Restzeit in Pausen, Knall auslösen
+let naechsterTick=0,tempoTick=900;
+function schlag(){
+  if(!g||g.status!=='play'||g.pause)return;
+  const t=jetzt(),c=$('#zahl');
+  if(t<g.ab){if(c)c.textContent=Math.max(1,Math.ceil((g.ab-t)/1000));if(ansicht==='spiel'&&g.ab-t>350)return}
+  if(ansicht==='spiel')schicht();
+  // Das Ticken wechselt zufällig das Tempo und verrät nicht, wann es knallt
+  if(t>=g.ab&&t<g.frist&&t>=naechsterTick){piep(1500+Math.random()*120,.035,g.hat===pid?.25:.09);const b=$('#bombe');if(b&&!ruhig){b.style.setProperty('--w',(Math.random()*4-2)+'deg');b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}
+    if(Math.random()<.16)tempoTick=230+Math.random()*720;naechsterTick=t+tempoTick}
+  // Alle Geräte passen auf, das erste löst den Knall aus. So platzt sie auch, wenn jemand die Verbindung verliert.
+  const rang=Math.max(0,alle().filter(da).indexOf(pid));
+  if(t>g.frist+WB.KULANZ+rang*500&&!(versuch[g.zug]>t-3000)){versuch={[g.zug]:t};tu('bumm',{zug:g.zug})}
+}
+
+// ---- Anzeige
+function zeige(){
+  if(!g||!code)return;
+  if(geladen&&binLeiter()&&g.host!==pid&&!hostet){hostet=true;tu('host',{alt:g.host,p:pid}).finally(()=>hostet=false)}
+  const v=g.status==='play'?'spiel':g.status==='end'?'ende':'lobby',k=v+(v==='spiel'?g.gameNo:binLeiter());
+  const fest=v==='spiel';document.body.classList.toggle('fest',fest);wachBleiben(fest);
+  $('#halt').hidden=!(fest&&!g.pause&&binLeiter());
+  // Der letzte Knall soll auch am Spielende zu hören sein
+  if(g.letzt&&g.letzt.art==='bumm'&&knallZug!==g.zug){knallZug=g.zug;knall();brumm(g.letzt.p===pid?[300,60,500]:120);federn()}
+  if(k!==ansicht+'#'+ansichtK){ansicht=v;ansichtK=k.slice(v.length);hoehe();BAU[v]();if(!fest)scrollTo(0,0)}
+  NEU[v]();
+}
+let ansichtK='';
+function hoehe(){const vv=window.visualViewport,h=vv?vv.height:innerHeight;document.documentElement.style.setProperty('--h',h+'px');document.body.classList.toggle('eng',ansicht==='spiel'&&h<720);document.body.classList.toggle('winzig',ansicht==='spiel'&&h<470);if(ansicht==='spiel'&&vv&&vv.offsetTop)scrollTo(0,0)}
+if(window.visualViewport)visualViewport.addEventListener('resize',hoehe);addEventListener('resize',hoehe);
+
+const WAHL={
+  tempo:['Wie lange brennt die Zündschnur?',[['flott','Kurz'],['normal','Mittel'],['ruhig','Lang']]],
+  kissen:['Leben pro Spieler',[1,2,3,4,5].map(n=>[n,n])],
+  stufe:['Wie schwer sind die Aufgaben?',[['leicht','Leicht'],['normal','Mittel'],['schwer','Schwer'],['mix','Bunt gemischt']]]};
+const ARTEN=[['beginnt','Beginnt mit D'],['enthaelt','Enthält SCH'],['endet','Endet auf UNG'],['ohne','Mit B, aber ohne E'],['lang','Lange Wörter'],['genau','Genau 5 Buchstaben'],['rahmen','Von H bis E'],['beide','Mit K und Z'],['thema','Themen wie „Etwas im Kühlschrank“'],['mix','Thema und Buchstabe, z. B. Tier mit S']];
+const link=()=>location.href.split('#')[0]+'#'+code,einladung=()=>`Spiel mit mir Wortbombe! Link öffnen und Namen eingeben: ${link()} (Code: ${code})`;
+const BAU={
+  lobby(){
+    grund(GELB);const l=binLeiter();
+    app.innerHTML=`<p style="font-weight:800">Euer Code</p><p class="code">${code}</p>
+    <div class="zeile" style="margin-top:12px"><a class="k wa" href="https://wa.me/?text=${encodeURIComponent(einladung())}" target="_blank" rel="noopener">Per WhatsApp einladen</a><button class="k hell" id="teil" ${navigator.share?'':'hidden'}>Teilen …</button><button class="k hell" id="kop">Link kopieren</button></div>
+    <h2 id="anz"></h2><ul id="leute"></ul>
+    <h2>Regeln</h2>${l?Object.entries(WAHL).map(([k,[t,o]])=>`<fieldset><legend>${t}</legend><div class="wahl">${o.map(([v,n])=>`<label><input type="radio" name="${k}" value="${v}">${n}</label>`).join('')}</div></fieldset>`).join('')+`<fieldset><legend>Welche Aufgaben kommen vor?</legend><div class="wahl">${ARTEN.map(([k,n])=>`<label><input type="checkbox" name="arten" value="${k}">${n}</label>`).join('')}</div></fieldset>`:'<div id="regel"></div>'}
+    <p style="margin-top:22px"><button class="leise" id="weg" style="margin-left:-10px">Aussteigen</button></p>
+    <div class="start">${l?'<button class="k xl" id="los">Spiel starten</button>':'<p id="wart" style="font-weight:800;padding:12px 0"></p>'}</div>`;
+    $('#weg').onclick=geh;$('#teil').onclick=()=>navigator.share({title:'Wortbombe',text:einladung()}).catch(()=>{});
+    $('#kop').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(einladung());b.textContent='Kopiert'}catch(x){b.textContent='Code: '+code}};
+    if(!l)return;
+    app.onchange=e=>{const k=e.target.name;if(!k||g.status!=='lobby')return;let v=k==='kissen'?+e.target.value:e.target.value;
+      if(k==='arten'){const a=[...document.querySelectorAll('[name=arten]:checked')].map(x=>x.value);if(!a.length){e.target.checked=true;return}v=a.join(' ')}
+      g.set[k]=v;ls.set('wb-regeln',JSON.stringify(g.set));tu('set',{[k]:v})};
+    $('#los').onclick=starte;
+  },
+  spiel(){
+    app.onchange=null;altZug=-1;
+    app.innerHTML=`<div class="spiel" id="sp"><ul class="reihe" id="reihe"></ul><div class="dran1"><span class="gr" id="wer"></span><b id="dann"></b></div>
+    <p class="vor" id="vor"></p><div class="mitte"><div id="bb" class="neuauf"></div></div>
+    <form class="eingabe" id="ein" autocomplete="off"><input class="feld" id="wort" maxlength="40" aria-label="Dein Wort" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"><button class="k" id="ab">Los</button></form>
+    <div id="extra"></div><div id="sag" role="status"></div><div id="letzt"></div></div><div id="schicht" hidden></div>`;
+    $('#ein').onsubmit=e=>{e.preventDefault();schicke()};
+    // Tippen auf Knöpfe soll die Tastatur offen lassen
+    app.onpointerdown=e=>{if(e.target.closest('#ab,#sag button,#letzt button,#extra button'))e.preventDefault()};
+    $('#wort').oninput=()=>{if(zweifel){zweifel='';sag('')}};
+    $('#extra').onclick=e=>{const b=e.target.closest('button');if(b)setze(b.dataset.z)};
+    if(WB.lebt(g,pid))$('#wort').focus({preventScroll:true});
+  },
+  ende(){
+    grund(GELB);const l=binLeiter(),rang=[g.sieger,...(g.raus||[]).slice().reverse()].filter((p,i,a)=>p&&a.indexOf(p)===i),b=g.best||{};
+    if(g.letzt.art!=='bumm')federn();setTimeout(()=>[523,659,784,1047].forEach((f,i)=>piep(f,.28,.22,'triangle',i*.14)),900);
+    app.innerHTML=`<div class="mittig"><p class="gr">${g.letzt.art==='bumm'?'Bumm! '+esc(nam(g.letzt.p))+(g.letzt.p===pid?': Du bist raus.':' ist raus.'):'Alle anderen sind ausgestiegen.'}</p><h1 style="font-size:clamp(44px,13vw,92px)">${g.sieger===pid?'Du gewinnst!':esc(nam(g.sieger))+' gewinnt!'}</h1>
+    <ol id="rang">${rang.map((p,i)=>{const n=g.anzahl[p]||0,s=g.siege[p]||0;return`<li><b>${i+1}.</b><span>${esc(nam(p))}</span><span>${n} ${n===1?'Wort':'Wörter'}${s?', '+s+(s===1?' Sieg':' Siege'):''}</span></li>`}).join('')}</ol>${b.w?`<p>Längstes Wort: <b>${esc(b.w)}</b> von ${esc(nam(b.p))}</p>`:''}</div>
+    ${l?'<div class="zwei"><button class="k xl" id="los">Noch eine Runde</button><button class="k hell" id="aend">Regeln ändern oder Leute einladen</button></div>':'<p id="wart" style="font-weight:800"></p>'}<p><button class="leise" id="weg" style="margin-left:-10px">Aussteigen</button></p>`;
+    $('#weg').onclick=geh;if(l){$('#los').onclick=starte;$('#aend').onclick=()=>tu('lobby')}
+  }
+};
+async function starte(){const s=alle().filter(da);if(s.length<2)return note('Ihr müsst mindestens zu zweit sein. Lade noch jemanden ein.');note('');const b=$('#los');if(b)b.disabled=true;if(!await tu('start',{spieler:s})&&b.isConnected)b.disabled=false}
+const NEU={
+  lobby(){
+    const l=alle(),h=leiter();$('#anz').textContent=l.length===1?'Noch bist du allein':'Dabei sind '+l.length;
+    $('#leute').innerHTML=l.map((p,i)=>`<li style="--c:${FARBEN[i%8]}" class="${da(p)?'':'weg2'}"><span>${esc(nam(p))}${p===pid?' (du)':''}</span><small>${!da(p)?'nicht da':p===h?'Spielleiter':g.siege[p]?g.siege[p]+(g.siege[p]===1?' Sieg':' Siege'):''}</small></li>`).join('');
+    if(binLeiter()){document.querySelectorAll('.wahl input').forEach(i=>{i.checked=i.name==='arten'?g.set.arten.split(' ').includes(i.value):String(g.set[i.name])===i.value})}
+    else{$('#regel').innerHTML=Object.entries(WAHL).map(([k,[t,o]])=>`<p>${t} <b>${(o.find(x=>String(x[0])===String(g.set[k]))||[,''])[1]}</b></p>`).join('');$('#wart').textContent=nam(h)+' startet das Spiel, sobald alle da sind.'}
+  },
+  ende(){const w=$('#wart');if(w)w.textContent=nam(leiter())+' kann die nächste Runde starten.'},
+  spiel(){
+    const mein=g.hat===pid,t=WB.text(g.auf);
+    $('#sp').classList.toggle('warten',!mein);
+    $('#reihe').innerHTML=g.reihe.map(p=>`<li class="${WB.lebt(g,p)?'':'tot'} ${p===g.hat?'dran':''}">${esc(nam(p))} ${WB.lebt(g,p)?leben(p):''}${WB.lebt(g,p)&&g.ex[p]?'<i class="hatx" role="img" aria-label="hat ein Extra" title="hat ein Extra"></i>':''}</li>`).join('');
+    const zk=g.zug+'.'+(g.tausch||0);if(altZug!==zk){
+      altZug=zk;ziele=false;zweifel='';sag('');
+      $('#wer').textContent=mein?'Du hast die Bombe!':nam(g.hat)+' hat die Bombe';
+      $('#vor').textContent=t.vor+(g.rest>1?' (zwei Wörter!)':'');$('#bb').innerHTML=bombe(esc(t.gross),groesse(t.gross));const b=$('#bb');b.classList.remove('neuauf');void b.offsetWidth;b.classList.add('neuauf');
+      const w=$('#wort');w.value='';w.placeholder=mein?'Dein Wort':WB.lebt(g,pid)?'Gleich bist du dran':g.reihe.includes(pid)?'Du bist raus und schaust zu':'Du bist beim nächsten Spiel dabei';
+      $('#ein').hidden=!WB.lebt(g,pid);
+      if(mein){brumm(90);piep(440,.1,.25,'triangle');piep(660,.14,.25,'triangle',.1);w.focus({preventScroll:true})}
+      tempoTick=900;
+    }
+    // Wer danach kommt, sehen alle. Dessen Aufgabe wird erst gezogen, wenn die Bombe bei ihm ist.
+    const sf=g.scharf,d=sf&&sf.a==='sprung'?sf.ziel:WB.naechster(g,g.hat,da);$('#dann').textContent='Danach: '+(d===pid?'du':nam(d));
+    grund(mein?HEISS:GELB);extras();letztes();schicht();
+  }
+};
+// Das eigene Extra: antippen setzt es ein, aber nur, wenn man die Bombe hat
+let ziele=false;
+function extras(){
+  const e=$('#extra'),a=g.ex[pid],x=a&&WB.EXTRAS[a],s=g.hat===pid&&g.scharf;let h='';
+  if(!WB.lebt(g,pid))h='';
+  else if(s)h=`<b>${s.a==='sprung'?'Nach deinem Wort springt sie zu '+esc(nam(s.ziel))+'.':s.a==='schnell'?'Schnellzünder ist scharf. Jetzt schnell dein Wort!':'Doppelwort ist scharf. Jetzt dein Wort!'}</b>`;
+  else if(g.hat===pid&&g.rest>1)h='<b>Doppelwort! Du brauchst zwei Wörter.</b>';
+  else if(g.hat===pid&&g.erst)h=`<b>${esc(g.erst)} zählt. Noch ein Wort!</b>`;
+  else if(x&&ziele)h='<b>Wer bekommt sie?</b>'+g.reihe.filter(p=>p!==pid&&WB.lebt(g,p)).map(p=>`<button type="button" class="k hell" data-z="${p}">${esc(nam(p))}</button>`).join('');
+  else if(x)h=g.genutzt[pid]?`<span>Dein Extra <b>${x.n}</b> geht erst nach dem nächsten Knall.</span>`:g.hat===pid?`<button type="button" class="k" data-x="${a}">${x.n}</button><span>${x.t}</span>`:`<span>Dein Extra: <b>${x.n}</b>. ${x.t}</span>`;
+  if(e.dataset.h===h)return;e.dataset.h=h;e.innerHTML=h;
+}
+async function setze(ziel){const a=g.ex[pid];if(!a||sendet)return;if(a==='sprung'&&!ziel){ziele=true;return extras()}sendet=true;ziele=false;piep(300,.1,.25,'sawtooth');piep(600,.16,.25,'sawtooth',.09);await tu('extra',{zug:g.zug,von:pid,a,ziel:ziel||''});sendet=false;if(g&&ansicht==='spiel')extras()}
+function sag(h){const s=$('#sag');if(s)s.innerHTML=h}
+function letztes(){
+  const l=g.letzt,e=$('#letzt');let h='';
+  if(l.art==='wort'){
+    const wahl=da2(l.p),n=wahl.filter(p=>leuteD[p].veto===g.zug).length,noetig=Math.floor(wahl.length/2)+1,ichN=leuteD[pid]&&leuteD[pid].veto===g.zug;
+    h=`<span>${l.p===pid?'Du':esc(nam(l.p))}: <b>${esc(l.w)}</b>${l.ehre?' (steht nicht im Wörterbuch)':''}${l.mit==='schnell'?'. Schnellzünder: Sie brennt jetzt schneller!':l.mit==='sprung'?'. Die Bombe ist gesprungen!':''}${n?`, ${n} von ${noetig} dagegen`:''}</span>${l.p!==pid&&wahl.includes(pid)&&!ichN&&WB.lebt(g,l.p)?'<button type="button" class="k hell" id="nein">Gilt nicht!</button>':''}`;
+    if(ichN&&n>=noetig&&vetoZug!==g.zug){vetoZug=g.zug;tu('quatsch',{zug:g.zug}).then(r=>{if(r===undefined)vetoZug=-1})}
+  }else if(l.art==='extra')h=l.a==='retour'?`<span>${l.p===pid?'Du wirfst':esc(nam(l.p))+' wirft'} die Bombe zurück zu ${l.ziel===pid?'dir':esc(nam(l.ziel))}!</span>`:`<span>${l.p===pid?'Du hast':esc(nam(l.p))+' hat'} die Aufgabe getauscht.</span>`;
+  else if(l.art==='quatsch')h=`<span><b>${esc(l.w)}</b> gilt nicht. Die Bombe ist zurück bei ${l.p===pid?'dir':esc(nam(l.p))}.</span>`;
+  else if(l.art==='raus')h=`<span>${esc(nam(l.p))} ist ausgestiegen.</span>`;
+  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;const b=$('#nein');if(b)b.onclick=()=>{b.disabled=true;melde({veto:g.zug})}}
+}
+// Wer darf abstimmen: alle aus dieser Runde, die da sind, außer dem, der das Wort getippt hat
+const da2=p=>g.reihe.filter(q=>q!==p&&da(q)&&leuteD[q]);
+// Zwischenbild: Start, Knall, Pause
+function schicht(){
+  const s=$('#schicht');if(!s)return;const t=jetzt(),l=g.letzt;let k='';
+  if(g.pause)k='pause'+binLeiter();else if(t<g.ab&&(l.art==='start'||l.art==='bumm'||g.ab-t>600))k=l.art+g.zug;
+  if(s.dataset.k===k)return;s.dataset.k=k;s.hidden=!k;if(!k){s.innerHTML='';return}
+  const zahl=`<span id="zahl">${Math.max(1,Math.ceil((g.ab-t)/1000))}</span>`,wer=g.hat===pid?'Du bist gleich dran':esc(nam(g.hat))+' ist gleich dran';
+  s.innerHTML=`<div class="mittig">${g.pause?`<h1>Pause</h1><p>Die Bombe wartet.</p>${binLeiter()?'<p><button class="k" id="wei">Weiterspielen</button></p>':`<p>${esc(nam(leiter()))} macht gleich weiter.</p>`}<p><button class="leise" id="weg" style="margin-left:-10px">Aussteigen</button></p>`
+    :l.art==='bumm'?`<div class="gr bumm">Bumm!</div><p class="gr">${l.p===pid?(WB.lebt(g,pid)?'Du verlierst ein Leben':'Du bist raus'):esc(nam(l.p))+(WB.lebt(g,l.p)?' verliert ein Leben':' ist raus')}</p>${leben(l.p)}${beispiele(l.auf)}<p><b>${wer}: ${zahl}</b></p>`
+    :l.art==='start'?`<h1>${g.hat===pid?'Du fängst an':esc(nam(g.hat))+' fängt an'}</h1><p class="bumm gr">${zahl}</p>`:`<h1>${wer}</h1><p class="bumm gr">${zahl}</p>`}</div>`;
+  if($('#wei'))$('#wei').onclick=()=>tu('weiter');if($('#weg'))$('#weg').onclick=geh;
+}
+$('#halt').onclick=()=>tu('pause');
+
+async function schicke(){
+  const w=$('#wort').value.replace(/\s+/g,' ').trim();
+  if(g.hat!==pid||g.pause||!w||sendet||jetzt()<g.ab-300)return;
+  const nein=WB.passt(g.auf,w);if(nein)return falsch(esc(nein));
+  if(g.benutzt.includes(WB.schluessel(w)))return falsch(esc(w)+' war schon dran.');
+  let ehre=false;
+  if(!WB.frei(g.auf)&&buch&&!buch.gilt(w)){
+    if(zweifel!==w){zweifel=w;falsch(`${esc(w)} kenne ich nicht. <button type="button" class="k" id="doch">Das gibt es!</button>`);$('#doch').onclick=schicke;return}
+    ehre=true;
+  }
+  sendet=true;const z=g.zug;sag('');piep(520,.09,.25,'triangle');piep(780,.12,.25,'triangle',.08);
+  const r=await tu('wort',{zug:z,von:pid,wort:w,ehre});sendet=false;
+  if(r===false&&g.zug===z)sag('Zu spät!');else if(r&&g.zug===z){$('#wort').value='';zweifel='';$('#vor').textContent=WB.text(g.auf).vor;extras()}
+}
+function falsch(t){sag(t);piep(170,.16,.25,'sawtooth');brumm(60)}
+function beispiele(f){
+  if(!f||WB.frei(f)||!bekannt||!bekannt.length)return'';
+  const l=bekannt.filter(w=>w.length>3&&!WB.passt(f,w)),n=l.filter(w=>/^[A-ZÄÖÜ]/.test(w)),q=n.length>5?n:l,z=new Set();
+  for(let i=0;i<40&&z.size<3;i++)if(q.length)z.add(q[Math.random()*q.length|0]);
+  const t=WB.text(f);return z.size?`<p>${esc(t.vor+' '+t.gross.replace(/…/g,'').replace(/\s+/g,' ').trim())}: Gegangen wäre zum Beispiel ${[...z].map(esc).join(', ').replace(/, ([^,]*)$/,' oder $1')}.</p>`:'';
+}
+function federn(){if(ruhig)return;const d=document.createElement('div');d.className='federn';d.innerHTML=Array.from({length:22},()=>`<svg viewBox="0 0 30 46" style="left:${Math.random()*96}%;--x:${Math.random()*160-80}px;--r:${Math.random()*900-450}deg;animation-duration:${1.8+Math.random()*2.4}s;animation-delay:${Math.random()*.5}s"><path d="M15 44V14M15 2C2 12 2 28 15 36 28 28 28 12 15 2Z" fill="#fff" stroke="#2b1230" stroke-width="1.6" stroke-linecap="round"/></svg>`).join('');document.body.append(d);setTimeout(()=>d.remove(),5000)}
+
+async function los(){
+  tonBild();
+  let id=ls.get('slf-pid');if(!id){id='p'+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8);ls.set('slf-pid',id)}pid=id;
+  startseite();
+  if(!window.firebase)return err('Die Verbindung zum Spiel klappt gerade nicht. Bitte lade die Seite neu.');
+  firebase.initializeApp(CFG);fs=firebase.firestore();
+  try{if(window.WB_TEST)fs.useEmulator(...WB_TEST.split(':').map((x,i)=>i?+x:x));else fs.settings({experimentalForceLongPolling:true,merge:true})}catch(e){}
+  await stelleUhr();
+  const h=location.hash.slice(1).toUpperCase(),c=CODE.test(h)?h:ls.get('wb-last');
+  // Wer über einen Link kommt, den er noch nicht kennt, bestätigt erst seinen Namen
+  if(!code&&name&&CODE.test(c||'')&&c===ls.get('wb-last')&&ansicht==='start')await tritt(c);
+}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+los();
+}
+</script>
+</body>
+</html>
