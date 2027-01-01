@@ -84,6 +84,7 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{padding:0;font-weight:800;mar
 .zwei{display:flex;flex-wrap:wrap;gap:10px}.zwei .k{flex:1 1 200px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.federn{display:none}}
 /* Online */
+#eigl{list-style:none;margin:8px 0 0;padding:0;max-width:620px}#eigl li{display:flex;align-items:center;gap:8px;min-height:46px;border-bottom:2px solid #2b12302e;font-weight:600}#eigl span{flex:1;overflow-wrap:anywhere}
 .kopf .bombe{width:100%}.bumm{white-space:nowrap;font-size:clamp(64px,22vw,170px)}.mittig p.bumm{font-size:clamp(90px,30vw,200px)}
 .feld{min-height:56px;width:100%;border:0;border-radius:16px;padding:0 18px;background:var(--weiss);color:var(--tinte);font-weight:600;font-size:20px}.feld::placeholder{color:#7d6384;opacity:1}
 label.ue{display:block;font-weight:800;margin:18px 0 6px}#nm{max-width:420px}#cd{max-width:170px;text-transform:uppercase;letter-spacing:.18em;font-weight:800}
@@ -213,12 +214,15 @@ const err=t=>{const e=$('#err');if(e)e.textContent=t;else note(t)};
 function nimmName(){const e=$('#nm'),n=(e?e.value:name).normalize('NFC').replace(/\uFFFC/g,'').replace(/\s+/g,' ').trim().slice(0,16);if(!n){err('Bitte gib zuerst deinen Namen ein.');e&&e.focus();return false}name=n;ls.set('slf-name',n);return true}
 const sperr=b=>{for(const i of['#mk','#jn'])if($(i))$(i).disabled=b};
 function regelnAlt(){try{const r=JSON.parse(ls.get('wb-regeln')||'{}'),o={};for(const k in WB.DEF)if(k in r)o[k]=r[k];return o}catch(e){return{}}}
+// Eigene Aufgaben merkt sich das Gerät, auf dem sie eingetippt wurden
+function eigene(){try{const l=JSON.parse(ls.get('wb-eigene')||'[]');return Array.isArray(l)?l.filter(t=>typeof t==='string').slice(-100):[]}catch(e){return[]}}
+const eigMerk=l=>ls.set('wb-eigene',JSON.stringify(l.slice(-100)));
 async function erstelle(){
   if(!nimmName())return;if(!fs)return err('Noch nicht verbunden. Bitte gleich noch einmal tippen.');
   sperr(true);
   try{
     let c;for(let i=0;i<5;i++){c=Array.from({length:4},()=>CODE_ABC[Math.random()*CODE_ABC.length|0]).join('');if(!(await fs.doc('games/'+c).get()).exists)break}
-    const d=WB.neu(pid,jetzt(),regelnAlt());
+    const d=WB.neu(pid,jetzt(),regelnAlt());d.eigene=eigene();
     await fs.doc('games/'+c).set(d);await fs.doc(`games/${c}/players/${pid}`).set({name,joined:jetzt(),seen:jetzt(),left:false});
     hinein(c,d);
   }catch(e){console.error(e);err('Das hat nicht geklappt. Bitte prüf deine Internetverbindung.')}
@@ -311,10 +315,16 @@ const BAU={
     <div class="zeile" style="margin-top:12px"><a class="k wa" href="https://wa.me/?text=${encodeURIComponent(einladung())}" target="_blank" rel="noopener">Per WhatsApp einladen</a><button class="k hell" id="teil" ${navigator.share?'':'hidden'}>Teilen …</button><button class="k hell" id="kop">Link kopieren</button></div>
     <h2 id="anz"></h2><ul id="leute"></ul>
     <h2>Regeln</h2>${l?Object.entries(WAHL).map(([k,[t,o]])=>`<fieldset><legend>${t}</legend><div class="wahl">${o.map(([v,n])=>`<label><input type="radio" name="${k}" value="${v}">${n}</label>`).join('')}</div></fieldset>`).join('')+`<fieldset><legend>Welche Aufgaben kommen vor?</legend><div class="wahl">${ARTEN.map(([k,n])=>`<label><input type="checkbox" name="arten" value="${k}">${n}</label>`).join('')}</div></fieldset>`:'<div id="regel"></div>'}
+    <h2>Eigene Aufgaben</h2><p>Jeder darf welche dazutun, zum Beispiel „Etwas, das Opa immer sagt“. Hier zählt jede Antwort, außer die anderen sagen „Gilt nicht!“.</p>
+    <form class="neu" id="eig" style="margin-top:12px;max-width:620px"><input id="idee" maxlength="60" placeholder="Deine Aufgabe" aria-label="Eigene Aufgabe" autocomplete="off" enterkeyhint="done"><button class="k">Dazu</button></form><p class="hin" id="ehin" role="status"></p><ul id="eigl"></ul>
     <p style="margin-top:22px"><button class="leise" id="weg" style="margin-left:-10px">Aussteigen</button></p>
     <div class="start">${l?'<button class="k xl" id="los">Spiel starten</button>':'<p id="wart" style="font-weight:800;padding:12px 0"></p>'}</div>`;
     $('#weg').onclick=geh;$('#teil').onclick=()=>navigator.share({title:'Wortbombe',text:einladung()}).catch(()=>{});
     $('#kop').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(einladung());b.textContent='Kopiert'}catch(x){b.textContent='Code: '+code}};
+    $('#eig').onsubmit=async e=>{e.preventDefault();const i=$('#idee'),t=i.value.normalize('NFC').replace(/\s+/g,' ').trim();if(t.length<3){$('#ehin').textContent='Schreib eine kurze Aufgabe hinein.';return i.focus()}
+      if((g.eigene||[]).some(x=>x.toLowerCase()===t.toLowerCase())){$('#ehin').textContent='Diese Aufgabe gibt es schon.';return}if((g.eigene||[]).length>=100){$('#ehin').textContent='Mehr als 100 eigene Aufgaben gehen nicht.';return}
+      i.value='';i.focus();if(await tu('eigen',{dazu:[t]})){eigMerk([...eigene().filter(x=>x!==t),t]);$('#ehin').textContent='Gespeichert, auch für das nächste Mal.'}else{i.value=t;$('#ehin').textContent='Das hat nicht geklappt. Bitte noch einmal.'}};
+    $('#eigl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=g.eigene[+b.dataset.i];if(t===undefined)return;eigMerk(eigene().filter(x=>x!==t));tu('eigen',{weg:t})};
     if(!l)return;
     app.onchange=e=>{const k=e.target.name;if(!k||g.status!=='lobby')return;let v=k==='kissen'?+e.target.value:e.target.value;
       if(k==='arten'){const a=[...document.querySelectorAll('[name=arten]:checked')].map(x=>x.value);if(!a.length){e.target.checked=true;return}v=a.join(' ')}
@@ -348,6 +358,7 @@ const NEU={
   lobby(){
     const l=alle(),h=leiter();$('#anz').textContent=l.length===1?'Noch bist du allein':'Dabei sind '+l.length;
     $('#leute').innerHTML=l.map((p,i)=>`<li style="--c:${FARBEN[i%8]}" class="${da(p)?'':'weg2'}"><span>${esc(nam(p))}${p===pid?' (du)':''}</span><small>${!da(p)?'nicht da':p===h?'Spielleiter':g.siege[p]?g.siege[p]+(g.siege[p]===1?' Sieg':' Siege'):''}</small></li>`).join('');
+    const eh=(g.eigene||[]).map((t,i)=>`<li><span>${esc(t)}</span>${binLeiter()||eigene().includes(t)?`<button class="ib" data-i="${i}" aria-label="${esc(t)} entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`:''}</li>`).join('');if($('#eigl').dataset.h!==eh){$('#eigl').dataset.h=eh;$('#eigl').innerHTML=eh}
     if(binLeiter()){document.querySelectorAll('.wahl input').forEach(i=>{i.checked=i.name==='arten'?g.set.arten.split(' ').includes(i.value):String(g.set[i.name])===i.value})}
     else{$('#regel').innerHTML=Object.entries(WAHL).map(([k,[t,o]])=>`<p>${t} <b>${(o.find(x=>String(x[0])===String(g.set[k]))||[,''])[1]}</b></p>`).join('');$('#wart').textContent=nam(h)+' startet das Spiel, sobald alle da sind.'}
   },

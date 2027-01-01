@@ -23,12 +23,15 @@ function karte(A,saat,a,s,n){
 // Kennzeichen, an denen man ähnliche Aufgaben erkennt: dasselbe Thema oder dieselben Buchstaben
 function spur(f){
   if(f.a==='mix'){const[t,b]=f.t.split('|');return[t,b.toLowerCase()]}
-  if(f.a==='thema')return[f.t];
+  if(WB_TH(f))return[f.t];
   return f.a==='beide'||f.a==='rahmen'?[f.t[0],f.t[1]]:f.a==='ohne'||f.a==='genau'?[f.t[0]]:[f.t];
 }
 const aehnlich=(x,y)=>spur(x).some(p=>spur(y).some(q=>p===q||(!WB_TH(x)&&!WB_TH(y)&&(p.startsWith(q)||q.startsWith(p)||(Math.min(p.length,q.length)>1&&(p.includes(q)||q.includes(p)))))));
-const WB_TH=f=>f.a==='thema';
+const WB_TH=f=>f.a==='thema'||f.a==='eigen';
 function neueAufgabe(g,A,rnd){
+  // Etwa jede dritte Aufgabe ist eine eigene, solange welche übrig sind. Keine kommt zweimal, und nie zwei direkt nacheinander
+  const eig=(g.eigene||[]).filter(t=>!(g.eigWeg||[]).includes(t)),vor=(g.alt||[]).slice(-1)[0];
+  if(eig.length&&!(vor&&vor.a==='eigen')&&rnd()<.45){const t=wuerfel(eig,rnd);g.eigWeg=[...(g.eigWeg||[]),t];return{a:'eigen',t}}
   const arten=g.set.arten.split(' ').filter(a=>A[a]),alt=g.alt||[],st=g.stapel=g.stapel||{};
   const fest={leicht:0,normal:1,schwer:2}[g.set.stufe],stufen=fest===undefined?[0,1,2]:[fest];
   let faecher=[];for(const a of arten)for(const s of stufen)if(A[a][s].length)faecher.push([a,s]);
@@ -60,11 +63,11 @@ function text(f){
     case'rahmen':return{vor:'Ein Wort mit diesem Anfang und Ende',gross:G(f.t[0])+'\u00a0…\u00a0'+G(f.t[1])};
     case'beide':return{vor:'Ein Wort, in dem beides vorkommt',gross:G(f.t[0])+'\u00a0und\u00a0'+G(f.t[1])};
     case'mix':{const[t,b]=f.t.split('|');return{vor:t+' mit',gross:b}}
-    default:return{vor:'Nenne etwas Passendes',gross:f.t,thema:true};
+    default:return{vor:f.a==='eigen'?'Eure eigene Aufgabe':'Nenne etwas Passendes',gross:f.t,thema:true};
   }
 }
 // Bei Themen kann das Programm nicht nachschlagen, da entscheiden die Mitspieler.
-const frei=f=>f.a==='thema'||f.a==='mix';
+const frei=f=>f.a==='thema'||f.a==='mix'||f.a==='eigen';
 // Liefert null, wenn das Wort zur Aufgabe passt, sonst den Grund.
 function passt(f,wort){
   const w=fold(wort),n=schluessel(wort);
@@ -170,6 +173,10 @@ function zug(alt,art,x,{now,A,da=()=>true,rnd=Math.random}){
       if(!g.pause)return null;
       const d=Math.max(0,now-g.pause)+2500;g.ab=Math.max(g.ab+d,now+2500);g.platzt+=d;g.frist+=d;g.pause=0;return g}
     case'set':if(g.status==='play')return null;Object.assign(g.set,x);return g;
+    case'eigen':{ // eigene Aufgaben dazu oder weg, jeder in der Lobby darf welche beisteuern
+      if(g.status==='play')return null;let l=g.eigene||[];
+      for(const t of x.dazu||[]){const n=String(t).replace(/\s+/g,' ').trim().slice(0,60);if(n.length>2&&l.length<100&&!l.some(y=>fold(y)===fold(n)))l=[...l,n]}
+      if(x.weg)l=l.filter(t=>t!==x.weg);g.eigene=l;return g}
     case'host':if(g.host!==x.alt)return null;g.host=x.p;return g;
     case'lobby':if(g.status==='lobby')return null;g.gameNo++;g.status='lobby';g.pause=0;return g;
   }
