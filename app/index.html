@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sofabande</title>
+<script>
+// Alte Einladungslinks (Startseite + #CODE) gehören immer zu Stadt Land Fluss.
+if(/^#[A-Z0-9]{4}$/i.test(location.hash))location.replace('stadt-land-fluss/'+location.hash);
+</script>
+<meta name="description" content="Spiele für Familie und Freunde, jeder auf seinem eigenen Handy oder Computer. Ohne Konto, einfach per Link.">
+<meta property="og:title" content="Sofabande">
+<meta property="og:description" content="Spiele für Familie und Freunde. Link öffnen, Namen eingeben, mitspielen.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffd0dc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sofabande">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--wand:#ffd0dc;--boden:#f7a8bf;--sofa:#1d6b55;--sofa-hell:#2a8269;--sofa-tief:#124636;--tinte:#2b1230;--rot:#c9300f;--weiss:#fffafb}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--wand);color:var(--tinte);font:400 18px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,.oben,.unten>*{width:100%;max-width:960px;margin-inline:auto;padding-inline:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding-top:max(12px,env(safe-area-inset-top))}
+.marke{font:400 26px/1 "Titan One",system-ui,sans-serif;color:var(--sofa-tief)}
+h1{font:400 clamp(33px,6.6vw,60px)/1.08 "Titan One",system-ui,sans-serif;margin:clamp(12px,3vh,36px) 0 10px;max-width:13em;text-wrap:balance}
+.oben>p{margin:0;max-width:44ch}
+button,input{font:inherit}
+.knopf{border:0;border-radius:14px;min-height:52px;padding:0 24px;font-weight:800;background:var(--rot);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.knopf:hover{background:#ab270b}.knopf:disabled{opacity:.6}
+.knopf.klein{min-height:44px;padding:0 16px;font-size:16px;background:var(--sofa-tief)}
+:focus-visible{outline:3px solid var(--tinte);outline-offset:3px}
+.weiter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-top:22px;padding:14px 14px 14px 20px;border-radius:18px;background:var(--weiss)}
+.weiter b{font-weight:800}
+/* Das Sofa: Lehne wächst mit der Zahl der Kissen */
+.zimmer{padding:36px 14px 0;background:linear-gradient(var(--wand) calc(100% - 46px),var(--boden) 0)}
+.sofa{position:relative;width:100%;max-width:calc(150px + var(--sitze,2)*230px);margin:0 auto;padding:0 clamp(26px,6vw,54px) 18px}
+.lehne{background:var(--sofa);border-radius:44px 44px 0 0;padding:26px 14px 0;list-style:none;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 10px}
+.lehne li{flex:0 1 218px}
+.sitz{height:46px;margin:0 -8px;background:var(--sofa-hell);border-radius:20px 20px 10px 10px;position:relative}
+.sitz::after{content:"";position:absolute;inset:8px 50% 8px auto;width:3px;border-radius:3px;background:var(--sofa)}
+.front{height:26px;background:var(--sofa-tief)}
+.arm{position:absolute;bottom:18px;width:clamp(40px,8vw,70px);height:128px;background:var(--sofa-hell);border-radius:34px 34px 12px 12px;box-shadow:inset 0 -26px 0 var(--sofa)}
+.arm.l{left:0}.arm.r{right:0}
+.fuss{position:absolute;bottom:0;width:14px;height:20px;background:var(--tinte);border-radius:0 0 5px 5px}.fuss.l{left:26px}.fuss.r{right:26px}
+.kissen{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;aspect-ratio:1;padding:17% 15%;color:#fff;text-align:center;text-decoration:none;transform:rotate(var(--r,-3deg));margin-bottom:-14px;transition:transform .18s ease-out;animation:plumps .5s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*70ms)}
+.kissen:hover,.kissen:focus-visible{transform:rotate(0) translateY(-8px)}
+.kissen:active{transform:scale(.96)}
+.kissen>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+.kissen{z-index:1;isolation:isolate}
+.kissen img{width:100%;max-height:44%;object-fit:contain}
+.kissen strong{font:400 clamp(18px,5vw,21px)/1.08 "Titan One",system-ui,sans-serif;text-wrap:balance}
+.kissen span{font-size:14px;line-height:1.25;font-weight:600;text-wrap:balance}
+@media(max-width:600px){.viele .lehne{padding-inline:6px;gap:10px 4px}.viele .lehne li{flex-basis:calc(50% - 2px)}.viele .kissen{padding:15% 12%}.viele .kissen strong{font-size:16px}.viele .kissen span{display:none}}
+@keyframes plumps{from{transform:translateY(-46px) rotate(9deg);opacity:0}}
+.unten{flex:1;background:var(--boden);padding:26px 0 max(36px,env(safe-area-inset-bottom))}
+form{display:grid;gap:4px}
+form label{font:400 24px/1.15 "Titan One",system-ui,sans-serif}
+form p{margin:0}
+.zeile{display:flex;gap:10px;margin-top:10px;max-width:420px}
+.zeile input{flex:1;min-height:56px;border:0;border-radius:14px;background:var(--weiss);color:var(--tinte);padding:0 18px;font-weight:800;font-size:24px;letter-spacing:.18em;text-transform:uppercase}
+.zeile input::placeholder{color:#8a6d86;opacity:1}
+.zeile .knopf{min-height:56px}
+#fehler{font-weight:800;margin-top:10px;min-height:1.5em}
+#tipp{margin:0 auto 18px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><span class="marke">Sofabande</span><button class="knopf klein" id="inst" hidden>App installieren</button></header>
+<main style="display:contents">
+<section class="oben">
+  <h1>Jeder auf seinem Sofa, alle in einem Spiel</h1>
+  <p>Such dir ein Kissen aus und schick den anderen den Link. Ein Konto braucht niemand.</p>
+  <div class="weiter" id="weiter" hidden><span id="wtext"></span><a class="knopf klein" id="wlink">Weiterspielen</a></div>
+</section>
+<section class="zimmer" aria-label="Spiele"><div class="sofa" id="sofa">
+  <ul class="lehne" id="lehne"></ul><div class="sitz"></div><div class="front"></div>
+  <i class="arm l"></i><i class="arm r"></i><i class="fuss l"></i><i class="fuss r"></i>
+</div></section>
+<section class="unten">
+  <p id="tipp" role="status" hidden></p>
+  <form id="mit"><label for="code">Du hast einen Code bekommen?</label><p>Gib ihn hier ein, dann landest du direkt in der Runde.</p>
+  <div class="zeile"><input id="code" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="knopf" id="los">Mitspielen</button></div>
+  <p id="fehler" role="alert"></p></form>
+</section>
+</main>
+<script src="spiele.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),SPIELE=window.SPIELE;
+const DB='https://firestore.googleapis.com/v1/projects/stadt-land-fluss-af217/databases/(default)/documents/games/',KEY='AIzaSyCOtq7W05KRdicOpu9sCVFf6l3vxMpsrDk';
+const merke=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const link=(s,c)=>s.id+'/'+(c?'#'+c:'');
+
+// Kissen aufs Sofa
+const wink=[-4,3,-2,5,-3,2];
+$('#sofa').style.setProperty('--sitze',Math.min(Math.max(SPIELE.length,2),3));
+$('#sofa').classList.toggle('viele',SPIELE.length>1);
+SPIELE.forEach((s,i)=>{
+  const li=document.createElement('li'),a=document.createElement('a');
+  a.className='kissen';a.href=link(s);a.style.setProperty('--i',i);a.style.setProperty('--r',wink[i%6]+'deg');
+  a.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M7 7Q50 14 93 7 87 50 93 93 50 87 7 93 13 50 7 7Z" stroke-width="7" stroke-linejoin="round"/><path d="M12 12Q50 18 88 12 83 50 88 88 50 83 12 88 17 50 12 12Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".9" stroke-dasharray="2.6 2"/></svg><img alt=""><strong></strong><span></span>';
+  const p=a.querySelector('path');p.setAttribute('fill',s.farbe);p.setAttribute('stroke',s.farbe);
+  a.querySelector('img').src=s.id+'/kissen.svg';a.querySelector('strong').textContent=s.name;a.querySelector('span').textContent=s.kurz;
+  li.append(a);$('#lehne').append(li);
+});
+
+// Schaut nach, zu welchem Spiel ein Code gehört. null = gibt es nicht. Runden ohne Feld "spiel" sind Stadt Land Fluss.
+async function finde(c){
+  const r=await fetch(DB+c+'?key='+KEY+'&mask.fieldPaths=spiel',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error(r.status);
+  const d=await r.json(),id=d.fields&&d.fields.spiel?d.fields.spiel.stringValue:'stadt-land-fluss';
+  return{spiel:SPIELE.find(s=>s.id===id),zeit:Date.parse(d.updateTime)};
+}
+$('#mit').onsubmit=async e=>{
+  e.preventDefault();
+  const c=$('#code').value.trim().toUpperCase(),f=$('#fehler'),b=$('#los');f.textContent='';
+  if(!/^[A-Z0-9]{4}$/.test(c)){f.textContent='Der Code hat 4 Zeichen, zum Beispiel KXP4.';$('#code').focus();return}
+  b.disabled=true;
+  try{
+    const t=await finde(c);
+    if(!t)f.textContent='Den Code '+c+' gibt es nicht. Schau bitte noch einmal nach.';
+    else if(!t.spiel)f.textContent='Dieses Spiel kennt deine App noch nicht. Bitte lade die Seite neu.';
+    else location.href=link(t.spiel,c);
+  }catch(x){f.textContent='Gerade keine Verbindung. Bitte versuch es gleich noch einmal.'}
+  b.disabled=false;
+};
+
+// Läuft noch eine Runde, in der man war? (höchstens 6 Stunden alt)
+async function laufend(){
+  $('#weiter').hidden=true;
+  for(const s of SPIELE){const c=merke(s.zuletzt);if(!/^[A-Z0-9]{4}$/.test(c||''))continue;
+    try{const t=await finde(c);if(t&&Date.now()-t.zeit<216e5){$('#wtext').innerHTML='<b></b> läuft noch, Code '+c;$('#wtext b').textContent=s.name;$('#wlink').href=link(s,c);$('#weiter').hidden=false;return}}catch(e){}}
+}
+addEventListener('pageshow',laufend);
+
+let wartet=null;const alsApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();wartet=e;if(!alsApp)$('#inst').hidden=false});
+addEventListener('appinstalled',()=>$('#inst').hidden=true);
+if(!alsApp&&/iphone|ipad|ipod/i.test(navigator.userAgent))$('#inst').hidden=false;
+$('#inst').onclick=async()=>{
+  if(wartet){wartet.prompt();await wartet.userChoice.catch(()=>{});wartet=null;$('#inst').hidden=true}
+  else{const t=$('#tipp');t.textContent='So kommt die Sofabande auf dein iPhone: Tippe in Safari auf das Teilen-Symbol und dann auf „Zum Home-Bildschirm“.';t.hidden=false;t.scrollIntoView({block:'center'})}
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
